@@ -1,6 +1,8 @@
 # Deploying leCalendarTimeZone
 
-TODO: where it runs (host, service, URL).
+Nothing to deploy yet.
+
+TODO: where will it run or be published (for an addon: CurseForge and Wago)?
 
 ## First-time setup
 

@@ -4,11 +4,15 @@ Orientation for Claude working on leCalendarTimeZone. Read this first.
 
 ## What this is
 
-TODO: what the project does, its main parts, and how they fit together.
+Nothing built yet: the repo holds only the standard docs. TODO: what is it? The name suggests another le-addon for WoW Forever that shows calendar times in your own time zone; confirm or correct.
 
 ## Layout
 
-TODO: the important folders and files, one line each.
+- `README.md`, `CHANGELOG.md`, `DEPLOY.md`, `SECURITY.md`, `ROADMAP.md`: the
+  standard docs
+- `CLAUDE.md`: this file
+
+No code folders yet.
 
 ## Workflow
 
@@ -22,11 +26,11 @@ TODO: the important folders and files, one line each.
    - SECURITY.md: when secrets, access or permissions change
    - ROADMAP.md: when something on it is done, or new plans are made
    - this file: when the layout, workflow or conventions change
-4. Run the checks (TODO: the lint and test commands), then commit.
+4. Run the checks (none yet; TODO: the lint and test commands once there is code), then commit.
 
 ## Conventions
 
-TODO: coding style, naming, anything a newcomer would get wrong.
+TODO: coding style and naming, once there is code.
 
 ## Don't
 

@@ -7,9 +7,12 @@ vulnerability.
 
 ## Secrets
 
-TODO: which secrets leCalendarTimeZone uses, where each one lives, and how to rotate it.
-Never commit them.
+None yet: the repo has no code or config. When secrets are added, list each
+one here (name only), where it lives, and how to rotate it. Never commit them.
 
 ## Access
 
-TODO: who can deploy, push, or reach production, and how that's granted.
+The repo is `addohm/leCalendarTimeZone` on GitHub; this workspace pushes with
+its own deploy key.
+
+TODO: who else can push or publish, and is the repo public or private?

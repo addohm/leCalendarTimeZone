@@ -1,14 +1,18 @@
 # leCalendarTimeZone
 
-TODO: one or two sentences on what this is and who it's for.
+No code yet: the repo (`addohm/leCalendarTimeZone`) holds only the standard docs.
+
+TODO: what is it? The name suggests another le-addon for WoW Forever that shows calendar times in your own time zone; confirm or correct.
 
 ## Getting started
 
-TODO: what you need installed, and how to set it up and run it locally.
+Nothing to set up yet.
+
+TODO: fill in once the first code lands.
 
 ## Usage
 
-TODO: how to use it.
+TODO: fill in once the first code lands.
 
 ## Docs
 

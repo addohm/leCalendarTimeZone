@@ -9,3 +9,4 @@ All notable changes to leCalendarTimeZone. The format follows
 ### Added
 
 - Standard docs: README, CLAUDE, CHANGELOG, DEPLOY, SECURITY and ROADMAP (2026-12-17).
+- Docs filled in with what's known so far; open questions left as TODOs (2026-12-17).

@@ -9,8 +9,10 @@ change.
 
 ## Next
 
+- Decide what it does and plan it before any code.
+
 TODO: the planned work, most important first.
 
 ## Ideas
 
-TODO: things that might be worth doing later.
+None yet.
