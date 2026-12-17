@@ -10,3 +10,4 @@ All notable changes to leCalendarTimeZone. The format follows
 
 - Standard docs: README, CLAUDE, CHANGELOG, DEPLOY, SECURITY and ROADMAP (2026-12-17).
 - Docs filled in with what's known so far; open questions left as TODOs (2026-12-17).
+- The plan: what the addon does, four build steps, research notes (2026-12-17).

@@ -6,12 +6,65 @@ change.
 ## Done
 
 - Standard docs (2026-12-17).
+- Research and plan (2026-12-17): see *The plan* below.
 
-## Next
+## The plan
 
-- Decide what it does and plan it before any code.
+Agreed 2026-12-17. The Blizzard calendar shows every time in realm time.
+leCalendarTimeZone changes the calendar itself to show times in the zone
+you choose, so a PST guild event needs no maths from London or Florida.
 
-TODO: the planned work, most important first.
+Decisions:
+
+- **Zone setting:** Server, Local (the PC's zone) or Other (a zone picked
+  from a list). One setting for the whole account.
+- **Events move to their day in your zone:** PST 7:00 PM Friday shows as
+  3:00 AM in Saturday's box in London. "Today" follows your zone too.
+- **Creating and editing events stays in server time** for now (see Later):
+  a wrong conversion would move a guild event for everyone.
+
+Each step is tested in game by the owner before the next one starts.
+
+1. **Zone setting and converted times.** Options panel and slash command;
+   a label on the calendar naming the zone in use. Every time the calendar
+   shows is converted; events still sit in their server day.
+2. **Events in your day.** Fill Blizzard's day boxes from our own day
+   buckets: the "today" highlight, day tooltip and "more events" list
+   included, and clicks still open the right event.
+3. **Multi-day holidays and raid resets.** Their start and end days shift
+   with the zone too (Darkmoon Faire's first and last day, say).
+4. **Release kit.** Packaging script, zip and tag, install script,
+   LISTING.md, icon and banner; CurseForge and Wago.
+
+Later: create and edit events in your zone (convert back to realm time,
+date included, when the event is saved).
+
+### Research notes (Forever UI source 1.60.1, build 71427)
+
+- Forever ships retail's `Blizzard_Calendar` (load on demand), with its
+  own filter list: holidays, Darkmoon, raid lockouts, raid resets, weekly
+  holidays, battlegrounds.
+- All calendar times are realm time. The clock's "local time" CVar
+  (`timeMgrUseLocalTime`) only changes the minimap clock.
+- Offsets: realm = `GetServerTimeLocal() - GetServerTime()` (seconds,
+  current only); local from Lua `date()`, right for any date; Other needs
+  our own rule table. Past a daylight-saving switch the realm offset needs
+  the region's rule (US or EU), since the game only gives today's.
+- Every shown time goes through `GameTime_GetFormattedTime`, called from:
+  `CalendarFrame_UpdateDayEvents`, `CalendarDayButton_OnEnter`,
+  `CalendarViewHolidayFrame_Update`, `CalendarViewRaidFrame_Update`,
+  `CalendarEventInviteListButton_OnEnter`, `CalendarViewEventFrame_Update`,
+  `CalendarCreateEventFrame_Update`, `CalendarEventPickerFrame_InitButton`
+  (and `CalendarCreateEvent_SetEventTime` saves the time). Post-hook these
+  with `hooksecurefunc` and rewrite the text; don't replace
+  `GameTime_GetFormattedTime`, the minimap clock shares it.
+- Events come per realm day: `C_Calendar.GetDayEvent(monthOffset, day,
+  index)`, month offsets -1 to 1 around the shown month. "Today" is
+  `C_DateAndTime.GetCurrentCalendarTime()` (realm).
+- Calendar data isn't secret. `EventSetTime`/`EventSetDate` take plain
+  numbers from addons (their "AllowedWhenUntainted" only limits secret
+  values).
+- No existing addon converts Blizzard's calendar (checked 2026-12-17).
 
 ## Ideas
 

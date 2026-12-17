@@ -4,13 +4,20 @@ Orientation for Claude working on leCalendarTimeZone. Read this first.
 
 ## What this is
 
-Nothing built yet: the repo holds only the standard docs. TODO: what is it? The name suggests another le-addon for WoW Forever that shows calendar times in your own time zone; confirm or correct.
+A WoW: Forever addon that converts Blizzard's calendar (realm time) to the
+zone the player picks: Server, Local or Other, account-wide, with events
+moved to their day in that zone. No code yet: the plan and research notes
+(which Blizzard functions to hook, how to get offsets) are in ROADMAP.md.
+Build step by step; the owner tests each step in game before the next.
 
 ## Layout
 
 - `README.md`, `CHANGELOG.md`, `DEPLOY.md`, `SECURITY.md`, `ROADMAP.md`: the
   standard docs
 - `CLAUDE.md`: this file
+
+- `.scratch/`: git-ignored downloads (Forever's Blizzard UI source in
+  `.scratch/ui`, branch `forever` of Gethe/wow-ui-source)
 
 No code folders yet.
 

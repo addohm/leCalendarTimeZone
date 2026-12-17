@@ -1,8 +1,11 @@
 # leCalendarTimeZone
 
-No code yet: the repo (`addohm/leCalendarTimeZone`) holds only the standard docs.
+A World of Warcraft: Forever addon that shows the in-game calendar in the
+time zone you choose (server, your PC's zone, or another zone), so a guild
+event on a PST realm needs no maths from London or Florida. Events move to
+their day in your zone.
 
-TODO: what is it? The name suggests another le-addon for WoW Forever that shows calendar times in your own time zone; confirm or correct.
+No code yet: the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## Getting started
 
