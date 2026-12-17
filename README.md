@@ -1,26 +1,39 @@
 # leCalendarTimeZone
 
-A World of Warcraft: Forever addon that shows the in-game calendar in the
-time zone you choose (server, your PC's zone, or another zone), so a guild
-event on a PST realm needs no maths from London or Florida. Events move to
-their day in your zone.
+A World of Warcraft: Forever addon that shows the in-game calendar in the time zone you choose:
+the server's, your PC's, or another zone. A guild event at 7 PM on a Pacific realm reads
+3 AM in London and 10 PM in Florida, with no maths. Settings are for the whole account.
 
-No code yet: the plan is in [ROADMAP.md](ROADMAP.md).
+Status: step 1 of the plan in [ROADMAP.md](ROADMAP.md). Every time the calendar shows is
+converted; events still sit in their server day (a time on another day says "+1", or the
+weekday). Moving them into your day is step 2. Creating and editing events stays in server time.
 
 ## Getting started
 
-Nothing to set up yet.
+On the Windows PC with the game:
 
-TODO: fill in once the first code lands.
+1. Clone the repo, check `WOW` at the top of `tools\install_forever.cmd`, run it from a
+   terminal, then fully restart the game. See [DEPLOY.md](DEPLOY.md).
+2. In game, `/lecal help` shows the version and build.
+
+For development here: `python3 -m venv .venv && .venv/bin/pip install lupa`, then
+`.venv/bin/python tests/run_tests.py`.
 
 ## Usage
 
-TODO: fill in once the first code lands.
+- `/lecal` (or the minimap button, or Options → AddOns) opens the options: show the calendar's
+  times in **Server time**, **My PC's time zone** or **Another zone** (30 zones, daylight saving
+  followed on every date). The server's own zone is guessed; it can be set there too.
+- `/lecal server`, `/lecal local`, `/lecal zone <part of a name>` (`/lecal zone london`) switch
+  it; `/lecal zones` lists the zones; `/lecal status` shows the zones and offsets in use.
+- The calendar names the zone in use by its filter button ("Times: London"); click it for the
+  options. Right-click the minimap button to open the calendar.
 
 ## Docs
 
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
-- [DEPLOY.md](DEPLOY.md): how it's deployed
+- [DEPLOY.md](DEPLOY.md): how it's installed and released
 - [SECURITY.md](SECURITY.md): secrets, access, reporting problems
-- [ROADMAP.md](ROADMAP.md): what's done and what's next
+- [ROADMAP.md](ROADMAP.md): the plan, what's done and what's next
+- [TESTING.md](TESTING.md): what to check in game
 - [CLAUDE.md](CLAUDE.md): notes for Claude working on it

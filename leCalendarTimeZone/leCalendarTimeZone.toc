@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: leCalendarTimeZone
+## Notes: The calendar's times in your own time zone, the server's, or any other.
+## Author: addohm
+## Version: 0.1.0-dev
+## SavedVariables: leCalendarTimeZoneDB
+## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
+## AddonCompartmentFunc: leCalendarTimeZone_OnAddonCompartmentClick
+
+Build.lua
+Core.lua
+Data\Zones.lua
+Time.lua
+Calendar.lua
+
+UI\Theme.lua
+UI\Widgets.lua
+UI\Window.lua
+UI\Pages.lua
+UI\Minimap.lua

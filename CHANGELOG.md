@@ -8,6 +8,11 @@ All notable changes to leCalendarTimeZone. The format follows
 
 ### Added
 
+- Step 1 (0.1.0-dev): the calendar's times in the zone you choose (server, your PC's, or
+  one of 30 zones with their daylight saving), account-wide. Day boxes, the day tooltip, the
+  more-events list, event, holiday and raid windows, and invite answers are converted; a time on
+  another day says "+1" or its weekday. "Times: <zone>" on the calendar, the options window
+  (`/lecal`), chat commands, minimap button, install script and tests (2026-12-17).
 - Standard docs: README, CLAUDE, CHANGELOG, DEPLOY, SECURITY and ROADMAP (2026-12-17).
 - Docs filled in with what's known so far; open questions left as TODOs (2026-12-17).
 - The plan: what the addon does, four build steps, research notes (2026-12-17).

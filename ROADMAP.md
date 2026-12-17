@@ -7,6 +7,7 @@ change.
 
 - Standard docs (2026-12-17).
 - Research and plan (2026-12-17): see *The plan* below.
+- Step 1 built (2026-12-17, 0.1.0-dev): waiting for the owner's in-game check (TESTING.md).
 
 ## The plan
 
@@ -33,8 +34,9 @@ Each step is tested in game by the owner before the next one starts.
    included, and clicks still open the right event.
 3. **Multi-day holidays and raid resets.** Their start and end days shift
    with the zone too (Darkmoon Faire's first and last day, say).
-4. **Release kit.** Packaging script, zip and tag, install script,
-   LISTING.md, icon and banner; CurseForge and Wago.
+4. **Release kit.** Packaging script, zip and tag, LISTING.md, icon and
+   banner, and an owner-run `tools/update_data.cmd` that rebuilds the zone
+   data; CurseForge and Wago. (The install script came with step 1.)
 
 Later: create and edit events in your zone (convert back to realm time,
 date included, when the event is saved).
