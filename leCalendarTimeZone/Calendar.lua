@@ -144,6 +144,15 @@ local function ViewHoliday()
 		FormatShortDate(e.monthDay, e.month), GameTime_GetFormattedTime(e.hour, e.minute, true)))
 end
 
+-- A raid's name as the raid window titles it: "Hyjal Summit (20 Player)", in gold. Blizzard's own
+-- helper for this (GetDungeonNameWithDifficulty) is local to Blizzard_Calendar.lua, so it's made
+-- here the same way, from the game's shared strings.
+local function RaidName(name, difficultyName)
+	name = name or ""
+	if difficultyName and difficultyName ~= "" then name = format(DUNGEON_NAME_WITH_DIFFICULTY, name, difficultyName) end
+	return NORMAL_FONT_COLOR_CODE .. name .. FONT_COLOR_CODE_CLOSE
+end
+
 -- A raid lockout or reset: when it ends or resets.
 local function ViewRaid()
 	if not Converting() then return end
@@ -153,7 +162,7 @@ local function ViewRaid()
 	local text = info.calendarType == "RAID_LOCKOUT" and CALENDAR_RAID_LOCKOUT_DESCRIPTION
 		or info.calendarType == "RAID_RESET" and CALENDAR_RAID_RESET_DESCRIPTION
 	if not text then return end
-	local name = GetDungeonNameWithDifficulty(info.name, info.difficultyName)
+	local name = RaidName(info.name, info.difficultyName)
 	CalendarViewRaidFrame.ScrollingFont:SetText(format(text, name, Calendar.TimeText(info.time, true)))
 end
 

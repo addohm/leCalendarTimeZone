@@ -78,6 +78,10 @@ As the sibling addons (leStats, leBoof, lecdm):
   `GameTime_GetFormattedTime` (the minimap clock shares it) or a Blizzard function. Frames that
   keep an update function in `frame.update` (set in OnLoad, before our hooks) get it hooked too
   (`HookBoth`).
+- Only call Blizzard functions that are global: Blizzard_Calendar.lua keeps helpers local
+  (`GetDungeonNameWithDifficulty`, `_CalendarFrame_GetFullDate`...), and a call to one fails
+  silently in game. Check with `grep -n "^local function <name>"` in `.scratch/ui`, and never
+  define a Blizzard local in `tests/wowmock.lua` as a global.
 - Check every API and function name against Forever's UI source (`.scratch/ui`, or
   github.com/Gethe/wow-ui-source/tree/forever); the hooked functions are listed in ROADMAP's
   research notes.

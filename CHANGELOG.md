@@ -6,6 +6,11 @@ All notable changes to leCalendarTimeZone. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The raid lockout and reset window now shows its time converted (it stayed in server
+  time: the addon used a helper that's private to Blizzard's calendar) (2026-12-18).
+
 ### Added
 
 - Step 1 (0.1.0-dev): the calendar's times in the zone you choose (server, your PC's, or

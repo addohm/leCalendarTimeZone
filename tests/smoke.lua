@@ -135,12 +135,23 @@ WM.holiday = { name = "Feast", description = "Eat.", startTime = CT(2026, 12, 20
 CalendarViewHolidayFrame.update()
 eq(CalendarViewHolidayFrame.ScrollingFont:GetText(), "Eat.\n\nBegins: 12/20 6:00 PM\nEnds: 12/27 6:00 PM", "a holiday's begin and end")
 
-WM.raid = { name = "Molten Core", calendarType = "RAID_RESET", time = CT(2026, 12, 22, 8, 0) }
+WM.raid = { name = "Molten Core", difficultyName = "", calendarType = "RAID_RESET", time = CT(2026, 12, 22, 8, 0) }
 CalendarViewRaidFrame_Update()
-eq(CalendarViewRaidFrame.ScrollingFont:GetText(), "Molten Core resets at 4:00 PM.", "a raid reset's time")
-WM.raid = { name = "Onyxia", calendarType = "RAID_LOCKOUT", time = CT(2026, 12, 22, 20, 0) }
+eq(CalendarViewRaidFrame.ScrollingFont:GetText(), "Your |cffffd100Molten Core|r instance unlocks at 4:00 PM.", "a raid reset's time")
+WM.raid = { name = "Onyxia", difficultyName = "40 Player", calendarType = "RAID_LOCKOUT", time = CT(2026, 12, 22, 20, 0) }
 CalendarViewRaidFrame.update()
-eq(CalendarViewRaidFrame.ScrollingFont:GetText(), "Your Onyxia lockout expires at 4:00 AM (Wednesday).", "a lockout on the next day")
+eq(CalendarViewRaidFrame.ScrollingFont:GetText(), "Your |cffffd100Onyxia (40 Player)|r lockout expires at 4:00 AM (Wednesday).", "a lockout on the next day")
+-- The owner's case (2026-12-18): a Central-time realm (UTC-6), a PC in Chengdu (UTC+8). Hyjal
+-- Summit unlocks at 09:00 server time on Tuesday 22 December: 23:00 the same day in Chengdu.
+WM.realmOffset, WM.localOffset = -6 * 3600, 8 * 3600
+ns.db.mode = "local"
+T.Forget()
+WM.raid = { name = "Hyjal Summit", difficultyName = "20 Player", calendarType = "RAID_RESET", time = CT(2026, 12, 22, 9, 0) }
+CalendarViewRaidFrame_Update()
+eq(CalendarViewRaidFrame.ScrollingFont:GetText(), "Your |cffffd100Hyjal Summit (20 Player)|r instance unlocks at 11:00 PM.", "Hyjal Summit's reset in Chengdu")
+WM.realmOffset, WM.localOffset = -8 * 3600, 0
+ns.db.mode = "other"
+T.Forget()
 
 WM.response = CT(2026, 12, 17, 20, 15)
 local invitee = CreateFrame("Button")

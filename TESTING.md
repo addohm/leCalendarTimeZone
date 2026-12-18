@@ -3,7 +3,19 @@
 What to check in game, and what's been confirmed. Results go under Confirmed or Problems, with
 the build and date.
 
+## To check (0.1.0-dev, 2026-12-18: the raid window fix)
+
+`/reload` is enough after installing. Turn on Lua errors while testing: `/console scriptErrors 1`.
+
+1. Open a raid lockout or reset (Hyjal Summit's on Tuesday 22 December): its window's time is
+   local ("unlocks at 23:00" in Chengdu for 09:00 server), and the name keeps its difficulty
+   ("Hyjal Summit (20 Player)") in gold.
+
 ## To check (0.1.0-dev, 2026-12-17: step 1, converted times)
+
+Still open from the list below: 5 (a holiday's window: click its name on its first or last day;
+the middle days only have the tooltip), 7 (invite answers), 8 (the more-events list), 9
+(creating or editing an event).
 
 First install: run `tools\install_forever.cmd`, then fully restart the game (a new addon).
 Events still sit in their server day in this step: a time on another day says so.
@@ -30,8 +42,17 @@ Events still sit in their server day in this step: a time on another day says so
 
 ## Confirmed
 
-Nothing yet.
+- ac5ee10, 2026-12-18 (server on Central time, UTC-6; PC in Chengdu, UTC+8): items 1-4 and 10-12.
+  `/lecal status` named the server UTC-6 keeping US Central (guessed). Hyjal Raid at 20:00
+  Thursday server read "10:00 +1" in its box, "10:00 (Friday)" in the day's tooltip, and Friday,
+  December 18, 10:00 in its window. The 24-hour clock, the options, commands, minimap button and
+  AddOns entry worked. The day tooltip converted the Call to Arms begin/end (22:00) and Hyjal
+  Summit's reset (23:00). Holiday times in the tooltip changed; Winter Veil's range stays 12/15 -
+  1/02 (an end before 10:00 server stays on the same date in Chengdu).
 
 ## Problems
 
-None yet.
+- ac5ee10, 2026-12-18: the raid window still said "unlocks at 09:00" (server time) in local mode.
+  The addon called Blizzard's GetDungeonNameWithDifficulty, which is local to Blizzard's calendar
+  file, so its hook failed silently. Fixed in the next commit: the name is made the same way from
+  the game's strings.

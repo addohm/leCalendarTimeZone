@@ -226,9 +226,16 @@ FULLDATE = "%s, %s %d, %d" -- the game's is positional (%1$s...); plain Lua's fo
 CALENDAR_TOOLTIP_DATE_RANGE = "%s - %s"
 CALENDAR_HOLIDAYFRAME_BEGINSENDS = "%s\n\nBegins: %s %s\nEnds: %s %s"
 CALENDAR_RAID_LOCKOUT_DESCRIPTION = "Your %s lockout expires at %s."
-CALENDAR_RAID_RESET_DESCRIPTION = "%s resets at %s."
+CALENDAR_RAID_RESET_DESCRIPTION = "Your %s instance unlocks at %s."
 function FormatShortDate(day, month) return month .. "/" .. day end
-function GetDungeonNameWithDifficulty(name) return name end
+NORMAL_FONT_COLOR_CODE, FONT_COLOR_CODE_CLOSE = "|cffffd100", "|r"
+DUNGEON_NAME_WITH_DIFFICULTY = "%s (%s)"
+-- Blizzard_Calendar.lua's GetDungeonNameWithDifficulty is local there: the fake calendar keeps it
+-- local too, so the addon can't lean on it.
+local function GetDungeonNameWithDifficulty(name, difficultyName)
+	if difficultyName == "" then return NORMAL_FONT_COLOR_CODE .. name .. FONT_COLOR_CODE_CLOSE end
+	return NORMAL_FONT_COLOR_CODE .. format(DUNGEON_NAME_WITH_DIFFICULTY, name, difficultyName) .. FONT_COLOR_CODE_CLOSE
+end
 
 C_AddOns = {
 	GetAddOnMetadata = function(_, key) return key == "Version" and M.version or nil end,
@@ -330,7 +337,10 @@ function M.LoadCalendar()
 	CalendarViewRaidFrame = NewFrame("Frame", "CalendarViewRaidFrame")
 	CalendarViewRaidFrame.ScrollingFont = Region("FontString")
 	function CalendarViewRaidFrame_Update()
-		CalendarViewRaidFrame.ScrollingFont:SetText("server time")
+		local r = M.raid
+		local text = r.calendarType == "RAID_LOCKOUT" and CALENDAR_RAID_LOCKOUT_DESCRIPTION or CALENDAR_RAID_RESET_DESCRIPTION
+		CalendarViewRaidFrame.ScrollingFont:SetText(format(text, GetDungeonNameWithDifficulty(r.name, r.difficultyName),
+			GameTime_GetFormattedTime(r.time.hour, r.time.minute, true)))
 	end
 	CalendarViewRaidFrame.update = CalendarViewRaidFrame_Update
 	CalendarCreateEventFrame = NewFrame("Frame", "CalendarCreateEventFrame")
