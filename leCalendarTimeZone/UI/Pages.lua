@@ -75,9 +75,9 @@ ns.Window.Page({
 				"Worked out from the server's clock and your region. It matters for dates after the server's next daylight-saving change. Pick it yourself only if the guess is wrong." } }))
 
 		stack:Add(UI.OptionHeading(stack.inner, "General"))
-		stack:Add(UI.OptionCheck(stack.inner, "Name the zone on the calendar",
+		stack:Add(UI.OptionCheck(stack.inner, "Show the zone and its arrows on the calendar",
 			function() return ns.db.label end, Setter(function(v) ns.db.label = v end),
-			{ "The label", "\"Times: London\" at the top of the calendar, by the filter. Click it for these options." }))
+			{ "The label", "\"Times: London\" between two arrows at the top of the calendar, by the filter. The arrows switch between server time, your PC's zone and the other zone; click the name for these options." }))
 		stack:Add(UI.OptionCheck(stack.inner, "Show the minimap button",
 			function() return not ns.db.minimap.hide end, Setter(function(v) ns.db.minimap.hide = not v end)))
 		stack:Add(UI.OptionCheck(stack.inner, "Say the version in chat when you log in",

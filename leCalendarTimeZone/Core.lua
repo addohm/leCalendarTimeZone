@@ -82,6 +82,34 @@ function ns.Set(fn)
 	ns.Refresh()
 end
 
+-- The zones the calendar's arrows step through, in order.
+local MODES = { "server", "local", "other" }
+
+-- The mode `dir` steps (-1 back, 1 on) from the one in use.
+function ns.NextMode(dir)
+	local cur = 1
+	for i, m in ipairs(MODES) do
+		if m == ns.Time.Mode() then cur = i end
+	end
+	return MODES[(cur - 1 + dir) % #MODES + 1]
+end
+
+-- A mode's name: "Server time", "Local time", or the other zone's.
+function ns.ModeName(mode)
+	if mode == "other" then
+		local zone = ns.Time.Zone(ns.db.zone)
+		return zone and zone.label or "Another zone"
+	end
+	return mode == "local" and "Local time" or "Server time"
+end
+
+-- The calendar's arrows: the next or previous mode, applied at once.
+function ns.StepMode(dir)
+	local mode = ns.NextMode(dir)
+	if mode == "other" and not ns.Time.Zone(ns.db.zone) then ns.db.zone = ns.DEFAULTS.zone end
+	ns.Set(function() ns.db.mode = mode end)
+end
+
 -- Events ----------------------------------------------------------------------------------------
 
 local events = CreateFrame("Frame")

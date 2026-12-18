@@ -97,18 +97,44 @@ end
 
 -- Labels -----------------------------------------------------------------------------------------
 
-local label, createNote
+local label, prevArrow, nextArrow, createNote
 
--- "Times: London" by the calendar's filter button; a click opens the options.
+-- A small page arrow, as the spellbook's: dir -1 points left, 1 right. A click steps the zone
+-- through Server, Local and Other.
+local function Arrow(dir)
+	local b = CreateFrame("Button", nil, CalendarFrame)
+	b:SetSize(20, 20)
+	local base = dir < 0 and "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-" or "Interface\\Buttons\\UI-SpellbookIcon-NextPage-"
+	b:SetNormalTexture(base .. "Up")
+	b:SetPushedTexture(base .. "Down")
+	b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+	b:SetScript("OnClick", function() ns.StepMode(dir) end)
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+		GameTooltip:AddLine((dir < 0 and "Previous" or "Next") .. ": " .. ns.ModeName(ns.NextMode(dir)))
+		GameTooltip:AddLine("Server time, your PC's time zone, or the other zone picked in the options.", 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", GameTooltip_Hide)
+	return b
+end
+
+-- "Times: London" between two arrows by the calendar's filter button: the label opens the options, the arrows
+-- switch the zone.
 local function BuildLabel()
-	label = CreateFrame("Button", nil, CalendarFrame)
-	label:SetSize(200, 20)
+	nextArrow = Arrow(1)
 	local anchor = CalendarFrame.FilterButton
 	if anchor then
-		label:SetPoint("RIGHT", anchor, "LEFT", -8, 0)
+		nextArrow:SetPoint("RIGHT", anchor, "LEFT", -4, 0)
 	else
-		label:SetPoint("TOPRIGHT", -130, -22)
+		nextArrow:SetPoint("TOPRIGHT", -130, -22)
 	end
+	label = CreateFrame("Button", nil, CalendarFrame)
+	label:SetSize(200, 20)
+	label:SetPoint("RIGHT", nextArrow, "LEFT", 0, 0)
+	prevArrow = Arrow(-1)
+	prevArrow:SetPoint("RIGHT", label, "LEFT", 0, 0)
+	Calendar.prevArrow, Calendar.nextArrow = prevArrow, nextArrow
 	label.text = label:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	label.text:SetPoint("RIGHT")
 	label.text:SetJustifyH("RIGHT")
@@ -121,7 +147,7 @@ local function BuildLabel()
 			GameTooltip:AddLine("Events sit in their day in this zone, and today follows it too.", 1, 1, 1, true)
 			GameTooltip:AddLine("Creating or editing an event uses server time.", 1, 1, 1, true)
 		end
-		GameTooltip:AddLine("Click for the options.", 0.7, 0.7, 0.7)
+		GameTooltip:AddLine("Click for the options; the arrows beside it switch the zone.", 0.7, 0.7, 0.7)
 		GameTooltip:Show()
 	end)
 	label:SetScript("OnLeave", GameTooltip_Hide)
@@ -140,6 +166,8 @@ local function UpdateLabels()
 		label.text:SetText("Times: " .. Time.ShortName())
 		label:SetWidth(math.max(60, (label.text:GetStringWidth() or 100) + 4))
 		label:SetShown(ns.db.label)
+		prevArrow:SetShown(ns.db.label)
+		nextArrow:SetShown(ns.db.label)
 	end
 	if createNote then createNote:SetShown(Converting()) end
 end

@@ -10,6 +10,7 @@ change.
 - Step 1 built (2026-12-17, 0.1.0-dev); confirmed in game 2026-12-18 except the invite tooltip and
   the more-events list (TESTING.md). Raid window fix 63f1084 to check.
 - Step 2 built (2026-12-18, 0.2.0-dev): waiting for the owner's in-game check (TESTING.md).
+- Arrows by the calendar's label to step through the zones (2026-12-18, the owner's idea).
 
 ## The plan
 

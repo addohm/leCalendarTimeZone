@@ -8,6 +8,8 @@ All notable changes to leCalendarTimeZone. The format follows
 
 ### Added
 
+- Arrows either side of the calendar's "Times" label: step through server time, your PC's
+  zone and the other zone, redrawn at once (the owner's idea, 2026-12-18).
 - Step 2 (0.2.0-dev): events sit in their day in the chosen zone, with today, the box pictures,
   the day's tooltip and a list for busy days following it; in server time Blizzard's own
   drawing is back. The addon never writes Blizzard's calendar state, so saving events (restricted

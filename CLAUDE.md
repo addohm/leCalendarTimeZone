@@ -33,7 +33,8 @@ plan with the owner first.
     a realm CalendarTime in the chosen zone, and how many days it moved.
   - `Calendar.lua`: the hooks into `Blizzard_Calendar` (`Calendar.Hook`, once it loads): each
     function that draws a time is post-hooked and its text written again. Also the
-    "Times: <zone>" label and the "(server time)" note on the create/edit window.
+    "Times: <zone>" label with its arrows (`ns.StepMode`, Core.lua) and the "(server time)" note on
+    the create/edit window.
   - `Days.lua`: the day boxes while converted. After `CalendarFrame_Update`, Blizzard's event
     buttons are hidden and ours drawn (`leCalendarTimeZoneDay<box>Event<n>`, from
     `CalendarDayEventButtonTemplate`), filed by date in the chosen zone; each keeps its event's

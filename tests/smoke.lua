@@ -231,6 +231,27 @@ eq(Texts(21), "Raid 03:00", "a 24-hour clock")
 WM.military = false
 CalendarFrame_Update()
 
+-- The arrows by the label step through the zones and redraw at once.
+eq(ns.db.mode, "other", "before the arrows: London")
+CalendarFrame_Update()
+ns.Calendar.nextArrow:GetScript("OnClick")(ns.Calendar.nextArrow)
+eq(ns.db.mode, "server", "next after another zone: server time")
+eq(ns.Calendar.label.text:GetText(), "Times: Server", "the label follows the arrow")
+check(#ns.Days.Rows(21) == 0 and CalendarDayButton20EventButton1:IsShown(), "server time drawn at once")
+ns.Calendar.nextArrow:GetScript("OnClick")(ns.Calendar.nextArrow)
+eq(ns.db.mode, "local", "next: your PC's zone")
+ns.Calendar.prevArrow:GetScript("OnClick")(ns.Calendar.prevArrow)
+ns.Calendar.prevArrow:GetScript("OnClick")(ns.Calendar.prevArrow)
+check(ns.db.mode == "other" and ns.db.zone == "uk", "back twice: the other zone, as picked")
+eq(Texts(21), "Raid 3:00 AM", "and its days drawn at once")
+ns.Calendar.nextArrow:GetScript("OnEnter")(ns.Calendar.nextArrow)
+eq(WM.TipLines()[1][1], "Next: Server time", "an arrow says where it goes")
+ns.db.label = false
+ns.Refresh()
+check(not ns.Calendar.prevArrow:IsShown() and not ns.Calendar.nextArrow:IsShown(), "the arrows hide with the label")
+ns.db.label = true
+ns.Refresh()
+
 -- Commands: each change redraws the open calendar.
 local updates = WM.updates or 0
 SlashCmdList.LECALENDARTIMEZONE("server")
