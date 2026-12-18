@@ -6,7 +6,7 @@ local M = { printed = {}, frames = {}, version = "0.0.0" }
 
 -- The events the addon may register: each is in Forever's generated API documentation
 -- (Gethe/wow-ui-source, branch forever, 1.60.1 build 71427).
-local KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true }
+local KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, CALENDAR_OPEN_EVENT = true, CALENDAR_CLOSE_EVENT = true }
 
 local function Permissive(t)
 	return setmetatable(t, { __index = function(_, k)
@@ -49,6 +49,8 @@ local function NewFrame(kind, name, parent)
 	function f:SetText(t) self.text = t end
 	function f:GetText() return self.text end
 	function f:GetName() return self.name end
+	function f:LockHighlight() self.locked = true end
+	function f:UnlockHighlight() self.locked = false end
 	function f:GetParent() return self.parent end
 	function f:SetParent(p) self.parent = p end
 	function f:CreateFontString() return Region("FontString") end
@@ -79,7 +81,17 @@ local function NewFrame(kind, name, parent)
 end
 M.NewFrame = NewFrame
 
-function CreateFrame(kind, name, parent) return NewFrame(kind, name, parent) end
+-- Frames from Blizzard_Calendar's event button template get its named parts, as in the game.
+function CreateFrame(kind, name, parent, template)
+	local f = NewFrame(kind, name, parent)
+	if template == "CalendarDayEventButtonTemplate" then
+		assert(name, "the event button template needs a name ($parentText1...)")
+		_G[name .. "Black"], _G[name .. "Text1"], _G[name .. "Text2"] = Region("Texture"), Region("FontString"), Region("FontString")
+		f.black = _G[name .. "Black"]
+		f.shown = false
+	end
+	return f
+end
 UIParent = NewFrame("Frame", "UIParent")
 Minimap = NewFrame("Frame", "Minimap")
 Minimap:SetSize(140, 140)
@@ -244,41 +256,94 @@ C_AddOns = {
 
 -- A fake Blizzard_Calendar ------------------------------------------------------------------------
 
--- The events on each day of the shown month (monthOffset 0): WM.days[day] = { CalendarDayEvent }.
-M.days = {}
+-- The months the calendar holds around the one on view (December 2026): offset -1, 0, 1.
+M.months = {
+	[-1] = { year = 2026, month = 11, numDays = 30, firstWeekday = 1 },
+	[0] = { year = 2026, month = 12, numDays = 31, firstWeekday = 3 },
+	[1] = { year = 2027, month = 1, numDays = 31, firstWeekday = 6 },
+}
+-- The events on each realm day: WM.events[offset][day] = { CalendarDayEvent }; WM.days is December's.
+M.events = { [-1] = {}, [0] = {}, [1] = {} }
+M.days = M.events[0]
 M.eventInfo = nil   -- C_Calendar.GetEventInfo: the open event
 M.eventIndex = nil  -- C_Calendar.GetEventIndex: { offsetMonths, monthDay, eventIndex }
 M.holiday = nil     -- C_Calendar.GetHolidayInfo
 M.raid = nil        -- C_Calendar.GetRaidInfo
 M.response = nil    -- C_Calendar.EventGetInviteResponseTime
+local function DayEvents(offset, day) return (M.events[offset] or {})[day] or {} end
 C_Calendar = {
-	GetNumDayEvents = function(_, day) return #(M.days[day] or {}) end,
-	GetDayEvent = function(_, day, i) return (M.days[day] or {})[i] end,
+	GetMonthInfo = function(offset) return M.months[offset or 0] end,
+	GetNumDayEvents = function(offset, day) return #DayEvents(offset, day) end,
+	GetDayEvent = function(offset, day, i) return DayEvents(offset, day)[i] end,
 	GetEventInfo = function() return M.eventInfo end,
 	GetEventIndex = function() return M.eventIndex end,
 	GetHolidayInfo = function() return M.holiday end,
 	GetRaidInfo = function() return M.raid end,
 	EventGetInviteResponseTime = function() return M.response end,
+	OpenEvent = function(offset, day, i)
+		M.opened = { offset, day, i }
+		M.eventIndex = { offsetMonths = offset, monthDay = day, eventIndex = i }
+		M.Fire("CALENDAR_OPEN_EVENT", DayEvents(offset, day)[i].calendarType)
+	end,
 }
+function wipe(t) for k in pairs(t) do t[k] = nil end return t end
+function PlaySound() end
+SOUNDKIT = { IG_MAINMENU_OPTION_CHECKBOX_ON = 1 }
+function StaticPopup_Hide() end
+function UnitIsUnit(a, b) return a == "player" and b == "Me" end
+Enum = {
+	CalendarStatus = { Invited = 0, Available = 1, Declined = 2, Confirmed = 3, Out = 4, Standby = 5, Signedup = 6,
+		NotSignedup = 7, Tentative = 8 },
+	CalendarInviteType = { Normal = 0, Signup = 1 },
+}
+NORMAL_FONT_COLOR = { r = 1, g = 0.82, b = 0 }
+HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
+YELLOW_FONT_COLOR = { r = 1, g = 1, b = 0 }
+CALENDAR_INVITESTATUS_INFO = {}
+for name, n in pairs(Enum.CalendarStatus) do CALENDAR_INVITESTATUS_INFO[n] = { name = name, color = { r = 0, g = 1, b = n / 10 } } end
+CalendarUtil = { GetCalendarInviteStatusInfo = function(s) return CALENDAR_INVITESTATUS_INFO[s] end }
+CALENDAR_EVENTNAME_FORMAT_START, CALENDAR_EVENTNAME_FORMAT_END = "%s Begins", "%s Ends"
+CALENDAR_EVENTNAME_FORMAT_RAID_LOCKOUT, CALENDAR_EVENTNAME_FORMAT_RAID_RESET = "%s Unlocks", "%s Resets"
+CALENDAR_TOOLTIP_ONGOING = "Ongoing"
+CALENDAR_EVENT_INVITEDBY_PLAYER = "Invited by %s"
+CALENDAR_EVENT_INVITEDBY_YOURSELF = "Created by you"
+CALENDAR_GUILDEVENT_INVITEDBY_YOURSELF = "Guild event by you"
+CALENDAR_COMMUNITYEVENT_INVITEDBY_YOURSELF = "Community event by you"
+CALENDAR_ANNOUNCEMENT_CREATEDBY_YOURSELF = "Announced by you"
+CALENDAR_ANNOUNCEMENT_CREATEDBY_PLAYER = "Announced by %s"
+CALENDAR_SIGNEDUP_FOR_GUILDEVENT_WITH_STATUS = "Signed up (%s)"
+MenuUtil = { CreateContextMenu = function(owner, fn) fn(owner, {}) end }
 
 -- Loads the fake calendar: frames and functions named as Blizzard's, drawing realm times.
 function M.LoadCalendar()
 	CalendarFrame = NewFrame("Frame", "CalendarFrame")
 	CalendarFrame.shown = false
 	CalendarFrame.FilterButton = NewFrame("Button", nil, CalendarFrame)
+	CalendarTodayFrame = NewFrame("Frame", "CalendarTodayFrame")
 	for i = 1, 42 do
-		local day = NewFrame("Button", "CalendarDayButton" .. i, CalendarFrame)
+		local box = NewFrame("Button", "CalendarDayButton" .. i, CalendarFrame)
+		for _, part in ipairs({ "EventBackgroundTexture", "EventTexture", "PendingInviteTexture" }) do
+			_G["CalendarDayButton" .. i .. part] = Region("Texture")
+		end
+		NewFrame("Button", "CalendarDayButton" .. i .. "MoreEventsButton", box):Hide()
+		-- As Blizzard's: a left click on a box opens the first event it drew there.
+		box:SetScript("OnClick", function(self, mouse)
+			if mouse == "LeftButton" and self.firstEventButton then
+				C_Calendar.OpenEvent(self.monthOffset, self.day, self.firstEventButton.eventIndex)
+			end
+		end)
 		for j = 1, 4 do
 			local name = "CalendarDayButton" .. i .. "EventButton" .. j
-			NewFrame("Button", name, day)
+			NewFrame("Button", name, box)
 			_G[name .. "Text1"], _G[name .. "Text2"] = Region("FontString"), Region("FontString")
 		end
 	end
-	-- One day's box: as Blizzard's, without the layout.
+	-- One day's box: as Blizzard's, without the layout: the realm day's events, in order.
 	function CalendarFrame_UpdateDayEvents(index, day, monthOffset)
-		local dayButton = _G["CalendarDayButton" .. index]
-		local events = M.days[day] or {}
-		dayButton.numViewableEvents = #events
+		local box = _G["CalendarDayButton" .. index]
+		local events = DayEvents(monthOffset, day)
+		box.numViewableEvents = #events
+		box.firstEventButton = nil
 		local big = #events <= 2
 		for j = 1, 4 do
 			local b = _G["CalendarDayButton" .. index .. "EventButton" .. j]
@@ -286,32 +351,59 @@ function M.LoadCalendar()
 			if e then
 				b.eventIndex = j
 				b:Show()
+				box.firstEventButton = box.firstEventButton or b
 				local t = e.sequenceType == "END" and e.endTime or e.startTime
+				_G[b.name .. "Text1"]:SetText(e.title)
 				_G[b.name .. "Text2"]:SetText(e.calendarType ~= "HOLIDAY" and GameTime_GetFormattedTime(t.hour, t.minute, big) or nil)
 			else
 				b.eventIndex = nil
 				b:Hide()
 			end
 		end
+		_G["CalendarDayButton" .. index .. "MoreEventsButton"]:SetShown(#events > 4)
 	end
+	-- The month on view: 42 boxes from the Sunday before the 1st (29 November 2026: boxes 1-2 are
+	-- November's, 3-33 December's, 34-42 January's); today is the realm's date.
 	function CalendarFrame_Update()
 		M.updates = (M.updates or 0) + 1
-		for day = 1, 31 do CalendarFrame_UpdateDayEvents(day, day, 0) end
+		CalendarTodayFrame:Hide()
+		CalendarFrame_SetSelectedEvent()
+		local realmToday = C_DateAndTime.GetCurrentCalendarTime()
+		local boxes = {}
+		for d = 29, 30 do boxes[#boxes + 1] = { -1, d } end
+		for d = 1, 31 do boxes[#boxes + 1] = { 0, d } end
+		for d = 1, 9 do boxes[#boxes + 1] = { 1, d } end
+		for i, b in ipairs(boxes) do
+			local box = _G["CalendarDayButton" .. i]
+			box.monthOffset, box.day = b[1], b[2]
+			local info = M.months[b[1]]
+			if info.month == realmToday.month and b[2] == realmToday.monthDay then CalendarFrame_SetToday(box) end
+			CalendarFrame_UpdateDayEvents(i, b[2], b[1])
+		end
 	end
+	function CalendarFrame_SetToday(box)
+		CalendarTodayFrame.box = box
+		CalendarTodayFrame:Show()
+	end
+	function CalendarFrame_SetSelectedEvent(button) M.selectedEvent = button end
+	function CalendarDayButton_Click(box) M.clickedDay = box end
+	function GenerateDayContextMenu(owner, root, flags, dayButton, eventButton)
+		M.menu = { flags = flags, day = dayButton.day, offset = dayButton.monthOffset, index = eventButton and eventButton.eventIndex }
+	end
+	-- The day's tooltip: as Blizzard's, of the realm day.
 	function CalendarDayButton_OnEnter(self)
+		local events = DayEvents(self.monthOffset, self.day)
+		if #events == 0 then return end
 		GameTooltip:SetOwner(self)
-		GameTooltip:AddLine("the date")
-		for _, e in ipairs(M.days[self.day] or {}) do
+		GameTooltip:AddLine("the realm date")
+		for _, e in ipairs(events) do
 			GameTooltip:AddDoubleLine(e.title, GameTime_GetFormattedTime(e.startTime.hour, e.startTime.minute, true))
-			GameTooltip:AddLine("Invited by someone")
 		end
 		GameTooltip:Show()
 	end
 	CalendarEventPickerFrame = NewFrame("Frame", "CalendarEventPickerFrame")
-	function CalendarEventPickerFrame_InitButton(button, elementData)
-		local e = C_Calendar.GetDayEvent(0, CalendarEventPickerFrame.dayButton.day, elementData.index)
-		button.Time:SetText(GameTime_GetFormattedTime(e.startTime.hour, e.startTime.minute, true))
-	end
+	CalendarEventPickerFrame:Hide()
+	function CalendarEventPickerFrame_Hide() CalendarEventPickerFrame:Hide() end
 	function CalendarEventInviteListButton_OnEnter(self)
 		local r = M.response
 		GameTooltip:SetOwner(self)
@@ -347,6 +439,14 @@ function M.LoadCalendar()
 	CalendarCreateEventDateLabel = Region("FontString")
 	M.calendarLoaded = true
 	M.Fire("ADDON_LOADED", "Blizzard_Calendar")
+end
+
+-- A guild event on the realm's calendar.
+function M.Event(title, ct, extra)
+	local e = { title = title, isCustomTitle = true, calendarType = "GUILD_EVENT", sequenceType = "", startTime = ct,
+		endTime = ct, modStatus = "", inviteStatus = 6, invitedBy = "Darken", inviteType = 0 }
+	for k, v in pairs(extra or {}) do e[k] = v end
+	return e
 end
 
 -- A realm time, as the calendar hands them out.

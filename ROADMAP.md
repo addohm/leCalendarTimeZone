@@ -7,7 +7,9 @@ change.
 
 - Standard docs (2026-12-17).
 - Research and plan (2026-12-17): see *The plan* below.
-- Step 1 built (2026-12-17, 0.1.0-dev): waiting for the owner's in-game check (TESTING.md).
+- Step 1 built (2026-12-17, 0.1.0-dev); confirmed in game 2026-12-18 except the invite tooltip and
+  the more-events list (TESTING.md). Raid window fix 63f1084 to check.
+- Step 2 built (2026-12-18, 0.2.0-dev): waiting for the owner's in-game check (TESTING.md).
 
 ## The plan
 
@@ -38,8 +40,10 @@ Each step is tested in game by the owner before the next one starts.
    and hour pickers show your zone; on save the time is converted back to
    realm time, date included (`EventSetDate`, `EventSetTime`). Editing an
    existing event shows its time converted.
-4. **Multi-day holidays and raid resets.** Their start and end days shift
-   with the zone too (Darkmoon Faire's first and last day, say).
+4. **Multi-day holidays.** Their ongoing days follow the zone too: the
+   banner across the boxes and the "Ongoing" lines in a day's tooltip. (Their
+   start and end entries, and raid lockouts and resets, already move with
+   step 2.)
 5. **Release kit.** Packaging script, zip and tag, LISTING.md, icon and
    banner, and an owner-run `tools/update_data.cmd` that rebuilds the zone
    data; CurseForge and Wago. (The install script came with step 1.)
@@ -66,6 +70,18 @@ Each step is tested in game by the owner before the next one starts.
 - Events come per realm day: `C_Calendar.GetDayEvent(monthOffset, day,
   index)`, month offsets -1 to 1 around the shown month. "Today" is
   `C_DateAndTime.GetCurrentCalendarTime()` (realm).
+- `C_Calendar.AddEvent` and `UpdateEvent` are restricted (Blizzard's code
+  only; the API docs' `HasRestrictions`). Saving an event goes through them,
+  so the addon must never write Blizzard's calendar state (its tables, its
+  frames' fields, or by calling its functions that set them): a tainted value
+  on the way would get the save blocked. Step 2 draws its own buttons and only
+  reads; step 3 has to set the time with `EventSetTime`/`EventSetDate` before
+  Blizzard's own Create button runs, never call `AddEvent` itself.
+- Blizzard's day-box handlers find an event from the box it's in (the box's
+  `day`, `monthOffset`, the button's `eventIndex`), so step 2 hides them and
+  draws its own (`CalendarDayEventButtonTemplate`, own scripts) that open the
+  event with `C_Calendar.OpenEvent`; Blizzard shows the window on
+  `CALENDAR_OPEN_EVENT`, untainted.
 - Calendar data isn't secret. `EventSetTime`/`EventSetDate` take plain
   numbers from addons (their "AllowedWhenUntainted" only limits secret
   values).

@@ -3,6 +3,32 @@
 What to check in game, and what's been confirmed. Results go under Confirmed or Problems, with
 the build and date.
 
+## To check (0.2.0-dev, 2026-12-18: step 2, events in your day)
+
+The `.toc` changed (a new file, Days.lua): fully restart the game after installing. BugSack
+catches any Lua error; send what it shows for leCalendarTimeZone.
+
+1. Hyjal Raid (Thursday 20:00 server) sits in Friday's box as "10:00" in Local (Chengdu), with
+   no "+1"; Thursday's box no longer shows it. The box's picture and background follow it.
+2. Today's glow is on your date in the chosen zone (Chengdu is a day ahead of the server from
+   10:00 to midnight); `/lecal server` puts it back on the server's date.
+3. Hover a box: the tooltip names the box's date and lists its events at your times. Holidays'
+   "Ongoing" lines still follow the server day (step 4).
+4. Click an event in a box: its window opens (the right event) and its button lights up.
+   Right-click it: the event's menu (copy, delete, accept, sign up...), without "create".
+5. Click an empty part of a box that has events here: its first event opens. A box whose server
+   events all moved to another day opens the moved event (Blizzard's own click; a known quirk).
+   Right-clicking such a box may list that moved event's actions too.
+6. A day with more than 4 events: an arrow at the top right of the box opens a list of all of
+   them; clicking one opens it.
+7. Holiday starts and ends, raid lockouts and resets sit in their box by your date and time.
+8. Switch zones with the calendar open (`/lecal zone sydney`, `/lecal local`, `/lecal server`):
+   the boxes redraw each time; in server time Blizzard's own buttons are back.
+9. **Create a guild or personal event** with the zone on Local, including after switching zones
+   with the calendar open. It must save as before. If the game says an action was blocked, or
+   BugSack shows ADDON_ACTION_FORBIDDEN or "blocked", send it: that's the risk this step guards
+   against (creating events is restricted to Blizzard's own code).
+
 ## To check (0.1.0-dev, 2026-12-18: the raid window fix)
 
 `/reload` is enough after installing. Turn on Lua errors while testing: `/console scriptErrors 1`.

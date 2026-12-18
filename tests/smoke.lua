@@ -92,36 +92,99 @@ ns.db.zone = "nowhere"
 eq(T.Mode(), "server", "an unknown zone falls back to server time")
 ns.db.mode, ns.db.zone = "other", "uk"
 
--- Blizzard's calendar: loaded later (when first opened), then hooked.
+-- Blizzard's calendar: loaded later (when first opened), then hooked. December 2026 is on view;
+-- box n shows December n-2 (boxes 1-2 are 29-30 November, 34-42 January). Realm on Pacific time.
 check(not ns.Calendar.hooked, "nothing hooked before the calendar loads")
-WM.days[18] = {
-	{ title = "Raid", calendarType = "GUILD_EVENT", sequenceType = "", startTime = friday, endTime = friday },
-}
+local HOLIDAY_ONGOING = { title = "Winter Veil", isCustomTitle = true, calendarType = "HOLIDAY", sequenceType = "ONGOING",
+	startTime = CT(2026, 12, 15, 6, 0), endTime = CT(2027, 1, 2, 6, 0), modStatus = "", inviteStatus = 0 }
+WM.days[18] = { WM.Event("Raid", friday, { iconTexture = 7 }) }                       -- 7 PM Friday: 3 AM Saturday in London
+WM.days[19] = { HOLIDAY_ONGOING }
 WM.days[20] = {
-	{ title = "Feast", calendarType = "HOLIDAY", sequenceType = "START", startTime = CT(2026, 12, 20, 10, 0), endTime = CT(2026, 12, 27, 10, 0) },
-	{ title = "Dungeon", calendarType = "PLAYER", sequenceType = "", startTime = CT(2026, 12, 20, 8, 15), endTime = CT(2026, 12, 20, 8, 15) },
+	{ title = "Feast", isCustomTitle = true, calendarType = "HOLIDAY", sequenceType = "START", startTime = CT(2026, 12, 20, 10, 0),
+		endTime = CT(2026, 12, 27, 10, 0), modStatus = "", inviteStatus = 0, iconTexture = 42 },
+	WM.Event("Dungeon", CT(2026, 12, 20, 8, 15), { calendarType = "PLAYER", invitedBy = "Me" }),
 }
+WM.days[21] = { WM.Event("Prev", CT(2026, 12, 21, 22, 0)) }      -- 6 AM on the 22nd in London
+WM.days[22] = { WM.Event("Early", CT(2026, 12, 22, 0, 30)) }     -- 8:30 AM on the 22nd
+WM.days[23] = {}
+for h = 1, 5 do WM.days[23][h] = WM.Event("Busy " .. h, CT(2026, 12, 23, h, 0)) end
+WM.days[31] = { WM.Event("New Year", CT(2026, 12, 31, 20, 0)) } -- 4 AM on 1 January
+WM.events[-1][30] = { WM.Event("Late", CT(2026, 11, 30, 23, 0)) } -- 7 AM on 1 December
 WM.LoadCalendar()
 check(ns.Calendar.hooked, "hooked once Blizzard_Calendar loads")
 CalendarFrame:Show()
 eq(ns.Calendar.label.text:GetText(), "Times: London", "the label on the calendar")
+CalendarFrame_Update()
 
-CalendarFrame_UpdateDayEvents(18, 18, 0)
-eq(CalendarDayButton18EventButton1Text2:GetText(), "3:00 AM +1", "a day's box: converted, the day after marked")
-CalendarFrame_UpdateDayEvents(20, 20, 0)
-eq(CalendarDayButton20EventButton1Text2:GetText(), nil, "a holiday in a day's box: still no time")
-eq(CalendarDayButton20EventButton2Text2:GetText(), "4:15 PM", "the second event of a day: converted, same day")
+local function Texts(box)
+	local out = {}
+	for _, row in ipairs(ns.Days.Rows(box)) do
+		out[#out + 1] = row.text1:GetText() .. (row.text2:IsShown() and (" " .. row.text2:GetText()) or "")
+	end
+	return table.concat(out, ", ")
+end
+eq(Texts(21), "Raid 3:00 AM", "an event moves to its day in London (Saturday 19th)")
+eq(Texts(20), "", "and leaves its realm day")
+check(not CalendarDayButton20EventButton1:IsShown(), "Blizzard's own button for it is hidden")
+eq(Texts(22), "Dungeon 4:15 PM, Feast", "a day's events in time order; a holiday shows no time")
+eq(Texts(24), "Prev 6:00 AM, Early 8:30 AM", "events from two realm days on one day, in time order")
+eq(Texts(3), "Late 7:00 AM", "from the month before onto the 1st")
+eq(Texts(34), "New Year 4:00 AM", "from the 31st onto the next month")
+eq(#ns.Days.Rows(25), 4, "a busy day shows four")
+check(CalendarDayButton21EventTexture:IsShown() and CalendarDayButton21EventBackgroundTexture:IsShown(), "the first event's picture on its new box")
+check(not CalendarDayButton22EventTexture:IsShown(), "no picture when the first event has none")
+check(CalendarTodayFrame.box == CalendarDayButton19, "today: the 17th in London")
 
-CalendarDayButton18.day, CalendarDayButton18.monthOffset = 18, 0
-CalendarDayButton_OnEnter(CalendarDayButton18)
+-- Clicking our button opens the event where the calendar keeps it.
+local raidRow = ns.Days.Rows(21)[1]
+raidRow:GetScript("OnClick")(raidRow, "LeftButton")
+check(WM.opened[1] == 0 and WM.opened[2] == 18 and WM.opened[3] == 1, "a click opens the event of the 18th (realm)")
+check(raidRow.locked and raidRow.black:IsShown(), "and lights its button")
+raidRow:GetScript("OnClick")(raidRow, "RightButton")
+check(WM.menu.day == 18 and WM.menu.offset == 0 and WM.menu.index == 1 and WM.menu.flags == 2, "right-click: the event's own menu")
+CalendarFrame_Update()
+check(ns.Days.Rows(21)[1].locked, "the open event stays lit after a redraw")
+-- Nothing of Blizzard's calendar state is set by the addon (it would taint creating events).
+check(WM.selectedEvent == nil and WM.clickedDay == nil, "Blizzard's selection is never set by the addon")
+-- A click on a box: Blizzard opens the first event it filed under that realm day; when the box
+-- shows its own events here, the first of those opens instead.
+CalendarDayButton22:GetScript("OnClick")(CalendarDayButton22, "LeftButton")
+check(WM.opened[2] == 20 and WM.opened[3] == 2, "a box click opens its first event here (the Dungeon)")
+check(ns.Days.Rows(22)[1].locked and not ns.Days.Rows(21)[1].locked, "and lights it instead")
+
+-- The day's tooltip: the box's date in London, its events, and the realm day's ongoing holidays.
+CalendarDayButton_OnEnter(CalendarDayButton21)
 local lines = WM.TipLines()
-eq(lines[2][2], "3:00 AM (Saturday)", "the day's tooltip: the event's time, its weekday")
-eq(lines[1][2], nil, "the day's tooltip: lines without a time keep none")
+eq(lines[1][1], "Saturday, December 19, 2026", "the tooltip's date")
+check(lines[3][1] == "Raid" and lines[3][2] == "3:00 AM", "the tooltip's event and time")
+eq(lines[4][1], "Invited by Darken", "who invited you")
+eq(lines[6][1], "Ongoing", "ongoing holidays")
+check(lines[7][1] == "Winter Veil" and lines[7][2] == "12/15 - 1/2", "an ongoing holiday's dates")
+check(GameTooltip:IsOwned(CalendarDayButton21), "shown over the box")
+CalendarDayButton_OnEnter(CalendarDayButton22)
+lines = WM.TipLines()
+eq(lines[4][1], "Created by you", "your own event")
+eq(lines[6][1], "Feast Begins", "a holiday's start in the tooltip")
+CalendarDayButton_OnEnter(CalendarDayButton20)
+check(not GameTooltip:IsOwned(CalendarDayButton20), "a realm day whose events all moved: no tooltip")
 
-CalendarEventPickerFrame.dayButton = CalendarDayButton18
-local pick = { Time = WM.Region("FontString") }
-CalendarEventPickerFrame_InitButton(pick, { index = 1 })
-eq(pick.Time:GetText(), "3:00 AM (Saturday)", "the more-events list")
+-- The more-events list: every event of the day.
+ns.Days.ToggleList(CalendarDayButton25)
+local shownRows = 0
+for _, row in ipairs(ns.Days.List().rows) do if row:IsShown() then shownRows = shownRows + 1 end end
+eq(shownRows, 5, "the list has all five")
+local busy = ns.Days.List().rows[5]
+busy:GetScript("OnClick")(busy, "LeftButton")
+check(WM.opened[2] == 23 and WM.opened[3] == 5, "a list row opens its event")
+ns.Days.ToggleList(CalendarDayButton25)
+check(not ns.Days.List():IsShown(), "the list closes")
+
+-- Today follows the zone: Sydney is already on the 18th.
+ns.db.zone = "sydney"
+CalendarFrame_Update()
+check(CalendarTodayFrame.box == CalendarDayButton20, "today in Sydney: the 18th")
+ns.db.zone = "uk"
+CalendarFrame_Update()
 
 WM.eventInfo = { title = "Raid", time = friday }
 CalendarViewEventFrame.update() -- as CalendarFrame_ShowEventFrame calls it
@@ -163,16 +226,19 @@ eq(lines[3][1], "4:15 AM", "an invite's answer: the time, converted")
 
 -- 24-hour clocks.
 WM.military = true
-CalendarFrame_UpdateDayEvents(18, 18, 0)
-eq(CalendarDayButton18EventButton1Text2:GetText(), "03:00 +1", "a 24-hour clock")
+CalendarFrame_Update()
+eq(Texts(21), "Raid 03:00", "a 24-hour clock")
 WM.military = false
+CalendarFrame_Update()
 
 -- Commands: each change redraws the open calendar.
 local updates = WM.updates or 0
 SlashCmdList.LECALENDARTIMEZONE("server")
 eq(ns.db.mode, "server", "/lecal server")
-check((WM.updates or 0) > updates, "a change redraws the open calendar")
-eq(CalendarDayButton18EventButton1Text2:GetText(), "7:00 PM", "server time: Blizzard's own text")
+eq(WM.updates or 0, updates, "a change redraws by the addon's own code, not Blizzard's")
+eq(CalendarDayButton20EventButton1Text2:GetText(), "7:00 PM", "server time: Blizzard's own button and text")
+check(CalendarDayButton20EventButton1:IsShown() and #ns.Days.Rows(21) == 0, "server time: ours are gone")
+check(CalendarTodayFrame.box == CalendarDayButton19, "server time: Blizzard's today")
 eq(ns.Calendar.label.text:GetText(), "Times: Server", "the label follows")
 SlashCmdList.LECALENDARTIMEZONE("zone sydney")
 check(ns.db.mode == "other" and ns.db.zone == "sydney", "/lecal zone sydney")

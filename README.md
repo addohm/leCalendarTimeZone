@@ -4,9 +4,9 @@ A World of Warcraft: Forever addon that shows the in-game calendar in the time z
 the server's, your PC's, or another zone. A guild event at 7 PM on a Pacific realm reads
 3 AM in London and 10 PM in Florida, with no maths. Settings are for the whole account.
 
-Status: step 1 of the plan in [ROADMAP.md](ROADMAP.md). Every time the calendar shows is
-converted; events still sit in their server day (a time on another day says "+1", or the
-weekday). Moving them into your day is step 2. Creating and editing events stays in server time until step 3.
+Status: step 2 of the plan in [ROADMAP.md](ROADMAP.md). Every time the calendar shows is
+converted, and events sit in their day in your zone ("today" too). Creating and editing events
+stays in server time until step 3; holidays' ongoing days follow the server until step 4.
 
 ## Getting started
 

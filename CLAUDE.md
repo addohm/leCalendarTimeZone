@@ -11,9 +11,9 @@ the zones in `Data/Zones.lua`), account-wide. The remote is `addohm/leCalendarTi
 (`origin`, branch `main`).
 
 The plan and the research behind it are in ROADMAP.md (*The plan*, agreed 2026-12-17). It's
-built in steps, and the owner tests each in game before the next: step 1 (converted times,
-events still in their server day) is built; step 2 moves events into the chosen zone's day.
-Creating and editing events stays in server time until step 3. Discuss changes to the
+built in steps, and the owner tests each in game before the next: step 1 (converted times) is
+confirmed; step 2 (events in their day in the chosen zone) is built. Creating and editing events
+stays in server time until step 3. Discuss changes to the
 plan with the owner first.
 
 ## Layout
@@ -34,6 +34,12 @@ plan with the owner first.
   - `Calendar.lua`: the hooks into `Blizzard_Calendar` (`Calendar.Hook`, once it loads): each
     function that draws a time is post-hooked and its text written again. Also the
     "Times: <zone>" label and the "(server time)" note on the create/edit window.
+  - `Days.lua`: the day boxes while converted. After `CalendarFrame_Update`, Blizzard's event
+    buttons are hidden and ours drawn (`leCalendarTimeZoneDay<box>Event<n>`, from
+    `CalendarDayEventButtonTemplate`), filed by date in the chosen zone; each keeps its event's
+    realm place (`src`: offset, day, index) to open it, light it and give its menu. Also today,
+    the box pictures, the day's tooltip, the more-events list (`leCalendarTimeZoneList`), and
+    undoing all of it for server time.
   - `UI/`: the options window in the house style, from leStats: `Theme.lua`, `Widgets.lua`,
     `Window.lua` (tabs, Defaults, the Options → AddOns entry), `Pages.lua` (General),
     `Minimap.lua` (button + addon compartment; right-click opens the calendar).
@@ -78,6 +84,12 @@ As the sibling addons (leStats, leBoof, lecdm):
   `GameTime_GetFormattedTime` (the minimap clock shares it) or a Blizzard function. Frames that
   keep an update function in `frame.update` (set in OnLoad, before our hooks) get it hooked too
   (`HookBoth`).
+- **Never write Blizzard's calendar state**: no assigning to its tables or frames' fields, no
+  calling its functions that set any (CalendarFrame_Update, CalendarDayButton_Click,
+  CalendarFrame_SetSelectedEvent...). Saving an event goes through restricted functions
+  (`C_Calendar.AddEvent`/`UpdateEvent`), and a value the addon wrote on the way would get it
+  blocked. Show, hide and draw on widgets, read, and ask `C_Calendar`. Our own frames and their
+  fields are fine.
 - Only call Blizzard functions that are global: Blizzard_Calendar.lua keeps helpers local
   (`GetDungeonNameWithDifficulty`, `_CalendarFrame_GetFullDate`...), and a call to one fails
   silently in game. Check with `grep -n "^local function <name>"` in `.scratch/ui`, and never
