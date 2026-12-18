@@ -6,7 +6,7 @@ the server's, your PC's, or another zone. A guild event at 7 PM on a Pacific rea
 
 Status: step 1 of the plan in [ROADMAP.md](ROADMAP.md). Every time the calendar shows is
 converted; events still sit in their server day (a time on another day says "+1", or the
-weekday). Moving them into your day is step 2. Creating and editing events stays in server time.
+weekday). Moving them into your day is step 2. Creating and editing events stays in server time until step 3.
 
 ## Getting started
 

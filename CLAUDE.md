@@ -13,7 +13,7 @@ the zones in `Data/Zones.lua`), account-wide. The remote is `addohm/leCalendarTi
 The plan and the research behind it are in ROADMAP.md (*The plan*, agreed 2026-12-17). It's
 built in steps, and the owner tests each in game before the next: step 1 (converted times,
 events still in their server day) is built; step 2 moves events into the chosen zone's day.
-Creating and editing events stays in server time until a later step. Discuss changes to the
+Creating and editing events stays in server time until step 3. Discuss changes to the
 plan with the owner first.
 
 ## Layout

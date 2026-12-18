@@ -21,8 +21,10 @@ Decisions:
   from a list). One setting for the whole account.
 - **Events move to their day in your zone:** PST 7:00 PM Friday shows as
   3:00 AM in Saturday's box in London. "Today" follows your zone too.
-- **Creating and editing events stays in server time** for now (see Later):
-  a wrong conversion would move a guild event for everyone.
+- **Creating and editing events in your zone** is step 3 (moved up from
+  "later" on 2026-12-18, the owner's call): until then the create window
+  works in server time. It gets its own step and tests because a wrong
+  conversion would move a guild event for everyone.
 
 Each step is tested in game by the owner before the next one starts.
 
@@ -32,14 +34,15 @@ Each step is tested in game by the owner before the next one starts.
 2. **Events in your day.** Fill Blizzard's day boxes from our own day
    buckets: the "today" highlight, day tooltip and "more events" list
    included, and clicks still open the right event.
-3. **Multi-day holidays and raid resets.** Their start and end days shift
+3. **Create and edit events in your zone.** The create/edit window's date
+   and hour pickers show your zone; on save the time is converted back to
+   realm time, date included (`EventSetDate`, `EventSetTime`). Editing an
+   existing event shows its time converted.
+4. **Multi-day holidays and raid resets.** Their start and end days shift
    with the zone too (Darkmoon Faire's first and last day, say).
-4. **Release kit.** Packaging script, zip and tag, LISTING.md, icon and
+5. **Release kit.** Packaging script, zip and tag, LISTING.md, icon and
    banner, and an owner-run `tools/update_data.cmd` that rebuilds the zone
    data; CurseForge and Wago. (The install script came with step 1.)
-
-Later: create and edit events in your zone (convert back to realm time,
-date included, when the event is saved).
 
 ### Research notes (Forever UI source 1.60.1, build 71427)
 

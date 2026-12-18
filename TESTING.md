@@ -13,9 +13,8 @@ the build and date.
 
 ## To check (0.1.0-dev, 2026-12-17: step 1, converted times)
 
-Still open from the list below: 5 (a holiday's window: click its name on its first or last day;
-the middle days only have the tooltip), 7 (invite answers), 8 (the more-events list), 9
-(creating or editing an event).
+Still open from the list below: 7 (invite answers) and 8 (the more-events list: a day with more
+than 4 entries gets a small "more" button in its box; it opens a list of that day's events).
 
 First install: run `tools\install_forever.cmd`, then fully restart the game (a new addon).
 Events still sit in their server day in this step: a time on another day says so.
@@ -49,6 +48,10 @@ Events still sit in their server day in this step: a time on another day says so
   AddOns entry worked. The day tooltip converted the Call to Arms begin/end (22:00) and Hyjal
   Summit's reset (23:00). Holiday times in the tooltip changed; Winter Veil's range stays 12/15 -
   1/02 (an end before 10:00 server stays on the same date in Chengdu).
+- ac5ee10, 2026-12-18: item 5: Feast of Winter Veil's window reads Begins 12/15 20:00, Ends 1/02
+  20:00 in Local (06:00 server), and the 2 January tooltip "Ends 20:00". Item 9: the create
+  window works in server time, and the saved event shows in the chosen zone (a test event at
+  01:00 +1). Creating in your own zone is now step 3.
 
 ## Problems
 
