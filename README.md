@@ -26,7 +26,7 @@ For development here: `python3 -m venv .venv && .venv/bin/pip install lupa`, the
   followed on every date). The server's own zone is guessed; it can be set there too.
 - `/lecal server`, `/lecal local`, `/lecal zone <part of a name>` (`/lecal zone london`) switch
   it; `/lecal zones` lists the zones; `/lecal status` shows the zones and offsets in use.
-- The calendar names the zone in use by its filter button ("Times: London"); click it for the
+- The calendar names the zone in use at its top left ("Times: London"); click it for the
   options. The arrows either side step through server time, your PC's zone and the other zone
   picked in the options. Right-click the minimap button to open the calendar.
 

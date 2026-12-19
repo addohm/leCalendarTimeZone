@@ -77,7 +77,7 @@ ns.Window.Page({
 		stack:Add(UI.OptionHeading(stack.inner, "General"))
 		stack:Add(UI.OptionCheck(stack.inner, "Show the zone and its arrows on the calendar",
 			function() return ns.db.label end, Setter(function(v) ns.db.label = v end),
-			{ "The label", "\"Times: London\" between two arrows at the top of the calendar, by the filter. The arrows switch between server time, your PC's zone and the other zone; click the name for these options." }))
+			{ "The label", "\"Times: London\" between two arrows at the top left of the calendar. The arrows switch between server time, your PC's zone and the other zone; click the name for these options." }))
 		stack:Add(UI.OptionCheck(stack.inner, "Show the minimap button",
 			function() return not ns.db.minimap.hide end, Setter(function(v) ns.db.minimap.hide = not v end)))
 		stack:Add(UI.OptionCheck(stack.inner, "Say the version in chat when you log in",

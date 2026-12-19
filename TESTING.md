@@ -24,7 +24,8 @@ catches any Lua error; send what it shows for leCalendarTimeZone.
 7. Holiday starts and ends, raid lockouts and resets sit in their box by your date and time.
 8. Switch zones with the calendar open (`/lecal zone sydney`, `/lecal local`, `/lecal server`):
    the boxes redraw each time; in server time Blizzard's own buttons are back.
-9. The arrows either side of "Times: ...": each click steps Server, Local, the other zone (London
+9. "Times: ..." and its arrows sit at the calendar's top left, above Sunday, clear of Filters.
+   The arrows either side of it: each click steps Server, Local, the other zone (London
    unless you picked another) and redraws the boxes at once; hovering one says where it goes.
    Turning off "Show the zone and its arrows" in `/lecal` hides all three.
 10. **Create a guild or personal event** with the zone on Local, including after switching zones

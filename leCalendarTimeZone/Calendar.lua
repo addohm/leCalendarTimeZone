@@ -119,25 +119,24 @@ local function Arrow(dir)
 	return b
 end
 
--- "Times: London" between two arrows by the calendar's filter button: the label opens the options, the arrows
--- switch the zone.
+-- "Times: London" between two arrows at the calendar's top left, above the first weekday (the top
+-- right is the filter's): the label opens the options, the arrows switch the zone.
 local function BuildLabel()
-	nextArrow = Arrow(1)
-	local anchor = CalendarFrame.FilterButton
-	if anchor then
-		nextArrow:SetPoint("RIGHT", anchor, "LEFT", -4, 0)
+	prevArrow = Arrow(-1)
+	if CalendarWeekday1Background then
+		prevArrow:SetPoint("BOTTOMLEFT", CalendarWeekday1Background, "TOPLEFT", -2, 2)
 	else
-		nextArrow:SetPoint("TOPRIGHT", -130, -22)
+		prevArrow:SetPoint("TOPLEFT", 22, -22)
 	end
 	label = CreateFrame("Button", nil, CalendarFrame)
 	label:SetSize(200, 20)
-	label:SetPoint("RIGHT", nextArrow, "LEFT", 0, 0)
-	prevArrow = Arrow(-1)
-	prevArrow:SetPoint("RIGHT", label, "LEFT", 0, 0)
+	label:SetPoint("LEFT", prevArrow, "RIGHT", 0, 0)
+	nextArrow = Arrow(1)
+	nextArrow:SetPoint("LEFT", label, "RIGHT", 0, 0)
 	Calendar.prevArrow, Calendar.nextArrow = prevArrow, nextArrow
 	label.text = label:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	label.text:SetPoint("RIGHT")
-	label.text:SetJustifyH("RIGHT")
+	label.text:SetPoint("LEFT")
+	label.text:SetJustifyH("LEFT")
 	label:SetScript("OnClick", function() ns.Window.Show() end)
 	label:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")

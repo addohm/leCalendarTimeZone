@@ -319,6 +319,7 @@ function M.LoadCalendar()
 	CalendarFrame = NewFrame("Frame", "CalendarFrame")
 	CalendarFrame.shown = false
 	CalendarFrame.FilterButton = NewFrame("Button", nil, CalendarFrame)
+	CalendarWeekday1Background = Region("Texture")
 	CalendarTodayFrame = NewFrame("Frame", "CalendarTodayFrame")
 	for i = 1, 42 do
 		local box = NewFrame("Button", "CalendarDayButton" .. i, CalendarFrame)
