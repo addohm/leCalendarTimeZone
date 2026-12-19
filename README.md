@@ -5,8 +5,8 @@ the server's, your PC's, or another zone. A guild event at 7 PM on a Pacific rea
 3 AM in London and 10 PM in Florida, with no maths. Settings are for the whole account.
 
 Status: step 2 of the plan in [ROADMAP.md](ROADMAP.md). Every time the calendar shows is
-converted, and events sit in their day in your zone ("today" too). Creating and editing events
-stays in server time until step 3; holidays' ongoing days follow the server until step 4.
+converted, events sit in their day in your zone ("today" too), and creating or editing an event
+is in your zone too. Holidays' ongoing days follow the server until step 4.
 
 ## Getting started
 

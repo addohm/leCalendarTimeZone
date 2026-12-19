@@ -11,6 +11,8 @@ change.
   the more-events list (TESTING.md). Raid window fix 63f1084 to check.
 - Step 2 built (2026-12-18, 0.2.0-dev): waiting for the owner's in-game check (TESTING.md).
 - Arrows by the calendar's label to step through the zones (2026-12-18, the owner's idea).
+- Step 2 confirmed in game 2026-12-19 (creating an event with it on saved fine); a few checks open.
+- Step 3 built (2026-12-19, 0.3.0-dev): waiting for the owner's in-game check (TESTING.md).
 
 ## The plan
 
@@ -76,8 +78,10 @@ Each step is tested in game by the owner before the next one starts.
   so the addon must never write Blizzard's calendar state (its tables, its
   frames' fields, or by calling its functions that set them): a tainted value
   on the way would get the save blocked. Step 2 draws its own buttons and only
-  reads; step 3 has to set the time with `EventSetTime`/`EventSetDate` before
-  Blizzard's own Create button runs, never call `AddEvent` itself.
+  reads. Blizzard's Create/Update button only calls `AddEvent`/`UpdateEvent`:
+  the date and time are stored as they're picked (`EventSetDate`,
+  `EventSetTime`), so step 3 has its own pickers store them and leaves the
+  button alone.
 - Blizzard's day-box handlers find an event from the box it's in (the box's
   `day`, `monthOffset`, the button's `eventIndex`), so step 2 hides them and
   draws its own (`CalendarDayEventButtonTemplate`, own scripts) that open the

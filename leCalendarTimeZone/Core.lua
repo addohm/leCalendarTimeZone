@@ -78,8 +78,11 @@ end
 -- A change of settings: made, then applied everywhere. Nothing here is protected, so it never
 -- waits for combat.
 function ns.Set(fn)
+	-- A create/edit window open in our zone keeps the moment picked across a zone switch.
+	local moment = ns.Create and ns.Create.Moment()
 	fn()
 	ns.Refresh()
+	if ns.Create then ns.Create.Refresh(moment) end
 end
 
 -- The zones the calendar's arrows step through, in order.

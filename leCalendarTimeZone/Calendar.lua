@@ -144,7 +144,7 @@ local function BuildLabel()
 		GameTooltip:AddLine("The calendar's times are in " .. Time.ZoneName() .. ".", 1, 1, 1, true)
 		if Converting() then
 			GameTooltip:AddLine("Events sit in their day in this zone, and today follows it too.", 1, 1, 1, true)
-			GameTooltip:AddLine("Creating or editing an event uses server time.", 1, 1, 1, true)
+			GameTooltip:AddLine("Creating or editing an event uses this zone too.", 1, 1, 1, true)
 		end
 		GameTooltip:AddLine("Click for the options; the arrows beside it switch the zone.", 0.7, 0.7, 0.7)
 		GameTooltip:Show()
@@ -152,12 +152,13 @@ local function BuildLabel()
 	label:SetScript("OnLeave", GameTooltip_Hide)
 	Calendar.label = label
 
-	-- Creating or editing an event stays in server time (a later step): say so by its date.
+	-- By the create/edit window's date: the zone its times are in (Create.lua sets it).
 	if CalendarCreateEventFrame and CalendarCreateEventDateLabel then
 		createNote = CalendarCreateEventFrame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 		createNote:SetPoint("LEFT", CalendarCreateEventDateLabel, "RIGHT", 6, 0)
 		createNote:SetText("(server time)")
 	end
+	Calendar.createNote = createNote
 end
 
 local function UpdateLabels()
@@ -168,7 +169,13 @@ local function UpdateLabels()
 		prevArrow:SetShown(ns.db.label)
 		nextArrow:SetShown(ns.db.label)
 	end
-	if createNote then createNote:SetShown(Converting()) end
+end
+
+-- The create/edit window's note: "(Local time)", "(London time)" while its pickers are ours,
+-- "(server time)" while they're Blizzard's.
+function Calendar.UpdateCreateNote(ours)
+	if not createNote then return end
+	createNote:SetText(ours and ("(" .. Time.ShortName() .. " time)") or "(server time)")
 end
 
 -- Hooking ----------------------------------------------------------------------------------------
@@ -185,6 +192,7 @@ function Calendar.Hook()
 	if Calendar.hooked or not CalendarFrame then return end
 	Calendar.hooked = true
 	ns.Days.Hook()
+	ns.Create.Hook()
 	hooksecurefunc("CalendarEventInviteListButton_OnEnter", InviteTooltip)
 	HookBoth("CalendarViewEventFrame_Update", CalendarViewEventFrame, ViewEvent)
 	HookBoth("CalendarViewHolidayFrame_Update", CalendarViewHolidayFrame, ViewHoliday)

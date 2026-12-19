@@ -224,6 +224,75 @@ lines = WM.TipLines()
 eq(lines[2][1], "Friday, December 18, 2026", "an invite's answer: the date, converted")
 eq(lines[3][1], "4:15 AM", "an invite's answer: the time, converted")
 
+-- Creating and editing in the chosen zone (step 3). The owner's case: a Central-time realm
+-- (UTC-6), a PC in Chengdu (UTC+8), times in Local.
+WM.realmOffset, WM.localOffset = -6 * 3600, 8 * 3600
+ns.db.mode = "local"
+T.Forget()
+CalendarFrame_Update()
+local cef = CalendarCreateEventFrame
+local function Stored() local s = WM.stored return ("%d-%02d-%02d %02d:%02d"):format(s.year, s.month, s.day, s.hour, s.minute) end
+WM.CreateOn(CalendarDayButton21) -- Saturday 19 December, in Chengdu
+local P = ns.Create.Pickers()
+check(P and P.hour:IsShown() and not cef.HourDropdown:IsShown() and not cef.MinuteDropdown:IsShown(), "our pickers replace Blizzard's")
+eq(CalendarCreateEventDateLabel:GetText(), "Saturday, December 19, 2026", "the window's date: the box's, in Chengdu")
+eq(ns.Calendar.createNote:GetText(), "(Local time)", "the note names the zone")
+check(WM.Picked(P.hour) == "12" and WM.Picked(P.minute) == "00" and WM.Picked(P.ampm) == "AM", "Blizzard's default, 12:00 AM, in Chengdu")
+eq(Stored(), "2026-12-18 10:00", "stored as the realm's: 10:00 the day before")
+WM.Menu(P.hour)[6].pick() -- 6
+eq(Stored(), "2026-12-18 16:00", "6:00 AM Saturday in Chengdu is stored as 16:00 Friday, server time")
+check(WM.buttonUpdates and WM.buttonUpdates > 0, "Blizzard's button is told to look again")
+WM.Menu(P.minute)[7].pick() -- 30
+eq(Stored(), "2026-12-18 16:30", "the minutes")
+WM.Menu(P.ampm)[2].pick() -- PM
+eq(Stored(), "2026-12-19 04:30", "6:30 PM Saturday in Chengdu: 04:30 Saturday, server time")
+WM.Menu(P.ampm)[1].pick()
+CalendarCreateEvent_SetEventTime() -- Blizzard storing its own (realm) time again...
+eq(Stored(), "2026-12-18 16:30", "...is stored over with ours")
+-- A zone switched while the window is open: the moment picked stays.
+SlashCmdList.LECALENDARTIMEZONE("zone london")
+eq(Stored(), "2026-12-18 16:30", "switching zones keeps what's stored")
+local f = ns.Create.Form()
+check(f.monthDay == 18 and f.hour == 22 and f.minute == 30, "and shows it in London: 22:30 on the 18th")
+eq(ns.Calendar.createNote:GetText(), "(London time)", "the note follows")
+SlashCmdList.LECALENDARTIMEZONE("local")
+cef:Hide()
+check(ns.Create.Form() == nil and cef.HourDropdown:IsShown() and not P.hour:IsShown(), "closed: Blizzard's pickers back")
+
+-- Editing: the event's time shows in Chengdu; nothing changes until a pick.
+WM.stored = nil
+WM.EditOpen({ title = "test event", time = CT(2026, 12, 19, 6, 0) })
+check(WM.Picked(P.hour) == "8" and WM.Picked(P.ampm) == "PM", "06:00 server shows as 8 PM in Chengdu")
+eq(CalendarCreateEventDateLabel:GetText(), "Saturday, December 19, 2026", "and its date")
+check(WM.stored == nil, "opening an event to edit changes nothing")
+WM.Menu(P.minute)[4].pick() -- 15
+eq(Stored(), "2026-12-19 06:15", "8:15 PM in Chengdu: 06:15 server")
+cef:Hide()
+
+-- Opened in server time, the window is Blizzard's own.
+ns.db.mode = "server"
+WM.CreateOn(CalendarDayButton21)
+check(ns.Create.Form() == nil and cef.HourDropdown:IsShown() and not P.hour:IsShown(), "server time: Blizzard's pickers")
+eq(ns.Calendar.createNote:GetText(), "(server time)", "the note says server time")
+eq(Stored(), "2026-12-19 00:00", "Blizzard's own date and time")
+cef:Hide()
+
+-- 24-hour clocks: one hour picker, 00 to 23, no AM/PM.
+ns.db.mode = "local"
+WM.military, CalendarFrame.militaryTime = true, true
+WM.CreateOn(CalendarDayButton21)
+eq(#WM.Menu(P.hour), 24, "24 hours")
+check(not P.ampm:IsShown(), "no AM/PM")
+WM.Menu(P.hour)[7].pick() -- 06
+eq(Stored(), "2026-12-18 16:00", "06 in Chengdu")
+cef:Hide()
+WM.military, CalendarFrame.militaryTime = false, false
+
+WM.realmOffset, WM.localOffset = -8 * 3600, 0
+ns.db.mode, ns.db.zone = "other", "uk"
+T.Forget()
+CalendarFrame_Update()
+
 -- 24-hour clocks.
 WM.military = true
 CalendarFrame_Update()

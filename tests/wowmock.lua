@@ -73,8 +73,15 @@ local function NewFrame(kind, name, parent)
 		self.shown = true
 		if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
 	end
-	function f:Hide() self.shown = false end
+	function f:Hide()
+		local was = self.shown
+		self.shown = false
+		if was and self.scripts.OnHide then self.scripts.OnHide(self) end
+	end
 	function f:IsShown() return self.shown end
+	-- Dropdowns keep their menu's generator: WM.Menu(dropdown) lists its radios.
+	function f:SetupMenu(fn) self.menu = fn end
+	function f:GenerateMenu() self.generated = (self.generated or 0) + 1 end
 	table.insert(M.frames, f)
 	if name then _G[name] = f end
 	return Permissive(f)
@@ -219,6 +226,26 @@ TIME_TWELVEHOURAM, TIME_TWELVEHOURPM = "%d:%02d AM", "%d:%02d PM"
 TIMEMANAGER_TICKER_12HOUR, TIMEMANAGER_TICKER_24HOUR = "%d:%02d", "%02d:%02d"
 M.military = false
 function GetCVarBool(name) return name == "timeMgrUseMilitaryTime" and M.military end
+function GameTime_ComputeMilitaryTime(hour, am)
+	if am and hour == 12 then return 0 elseif not am and hour < 12 then return hour + 12 end
+	return hour
+end
+function GameTime_ComputeStandardTime(hour)
+	if hour > 12 then return hour - 12, false elseif hour == 0 then return 12, true end
+	return hour, true
+end
+TIMEMANAGER_24HOUR, TIMEMANAGER_MINUTE, TIMEMANAGER_AM, TIMEMANAGER_PM = "%02d", "%02d", "AM", "PM"
+-- time(): now, or a date and time on the PC's clock (a fixed offset here) as a moment.
+function time(t)
+	if not t then return M.now end
+	local y, m = t.year, t.month
+	if m <= 2 then y = y - 1 end
+	local era = math.floor(y / 400)
+	local yoe = y - era * 400
+	local doy = math.floor((153 * ((m + 9) % 12) + 2) / 5) + t.day - 1
+	local days = era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy - 719468
+	return days * 86400 + (t.hour or 12) * 3600 + (t.min or 0) * 60 + (t.sec or 0) - M.localOffset
+end
 function GameTime_GetFormattedTime(hour, minute, wantAMPM)
 	if GetCVarBool("timeMgrUseMilitaryTime") then return format(TIMEMANAGER_TICKER_24HOUR, hour, minute) end
 	if wantAMPM then
@@ -280,6 +307,8 @@ C_Calendar = {
 	GetHolidayInfo = function() return M.holiday end,
 	GetRaidInfo = function() return M.raid end,
 	EventGetInviteResponseTime = function() return M.response end,
+	EventSetDate = function(month, day, year) M.stored = M.stored or {} M.stored.year, M.stored.month, M.stored.day = year, month, day end,
+	EventSetTime = function(hour, minute) M.stored = M.stored or {} M.stored.hour, M.stored.minute = hour, minute end,
 	OpenEvent = function(offset, day, i)
 		M.opened = { offset, day, i }
 		M.eventIndex = { offsetMonths = offset, monthDay = day, eventIndex = i }
@@ -436,10 +465,72 @@ function M.LoadCalendar()
 			GameTime_GetFormattedTime(r.time.hour, r.time.minute, true)))
 	end
 	CalendarViewRaidFrame.update = CalendarViewRaidFrame_Update
-	CalendarCreateEventFrame = NewFrame("Frame", "CalendarCreateEventFrame")
+	-- The create/edit window, as Blizzard's: it stores the date and time in the game's event as
+	-- they're picked (WM.stored), in realm time; its button only saves (WM.saved).
+	CalendarFrame.militaryTime = false
+	local cef = NewFrame("Frame", "CalendarCreateEventFrame")
+	CalendarCreateEventFrame = cef
+	cef.shown = false
+	cef.HourDropdown, cef.MinuteDropdown, cef.AMPMDropdown = NewFrame("DropdownButton", nil, cef),
+		NewFrame("DropdownButton", nil, cef), NewFrame("DropdownButton", nil, cef)
 	CalendarCreateEventDateLabel = Region("FontString")
+	function CalendarCreateEvent_SetEventTime()
+		local hour = cef.selectedHour
+		if not CalendarFrame.militaryTime then hour = GameTime_ComputeMilitaryTime(hour, cef.selectedAM) end
+		C_Calendar.EventSetTime(hour, cef.selectedMinute)
+	end
+	function CalendarCreateEvent_UpdateEventTime()
+		cef.AMPMDropdown:SetShown(not CalendarFrame.militaryTime)
+	end
+	function CalendarCreateEvent_UpdateTimeFormat() CalendarCreateEvent_UpdateEventTime() end
+	function CalendarCreateEventCreateButton_Update() M.buttonUpdates = (M.buttonUpdates or 0) + 1 end
+	function CalendarCreateEventFrame_Update()
+		if cef.mode == "create" then
+			local box = cef.dayButton
+			local info = M.months[box.monthOffset]
+			CalendarCreateEventDateLabel:SetText("realm date")
+			C_Calendar.EventSetDate(info.month, box.day, info.year)
+			cef.selectedMinute, cef.selectedAM, cef.selectedHour = 0, true, 12
+			CalendarCreateEvent_UpdateEventTime()
+			CalendarCreateEvent_SetEventTime()
+		elseif cef.mode == "edit" then
+			local t = M.eventInfo.time
+			CalendarCreateEventDateLabel:SetText("realm date")
+			cef.selectedHour, cef.selectedAM = GameTime_ComputeStandardTime(t.hour)
+			cef.selectedMinute = t.minute
+			CalendarCreateEvent_UpdateEventTime()
+		end
+	end
+	cef.update = CalendarCreateEventFrame_Update
+	cef:SetScript("OnShow", function() CalendarCreateEventFrame_Update() end)
+	-- Right-click a box, Create Event: as CalendarDayContextMenu_CreateEvent.
+	function M.CreateOn(box)
+		cef.mode, cef.dayButton = "create", box
+		if cef:IsShown() then cef.update() else cef:Show() end
+	end
+	function M.EditOpen(info)
+		M.eventInfo = info
+		cef.mode = "edit"
+		if cef:IsShown() then cef.update() else cef:Show() end
+	end
 	M.calendarLoaded = true
 	M.Fire("ADDON_LOADED", "Blizzard_Calendar")
+end
+
+-- A dropdown's menu: { { text, selected(), pick() } }, in order.
+function M.Menu(dropdown)
+	local items = {}
+	local root = {}
+	function root:CreateRadio(text, isSelected, setSelected, data)
+		items[#items + 1] = { text = text, selected = function() return isSelected(data) end, pick = function() setSelected(data) end }
+	end
+	dropdown.menu(dropdown, root)
+	return items
+end
+function M.Picked(dropdown)
+	for _, item in ipairs(M.Menu(dropdown)) do
+		if item.selected() then return item.text end
+	end
 end
 
 -- A guild event on the realm's calendar.

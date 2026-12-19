@@ -178,6 +178,27 @@ function Time.Convert(ct)
 	return out, shift
 end
 
+-- The other way (step 3, creating and editing events): a date and time in the chosen zone as a
+-- moment. Around a change of offset the offset is looked up again at the first guess, as in
+-- RealmToUTC; in the PC's zone, Lua's time() does it from the PC's own rules.
+function Time.ToUTC(t)
+	local mode = Time.Mode()
+	if mode == "server" then return Time.RealmToUTC(t) end
+	if mode == "local" then
+		return time({ year = t.year, month = t.month, day = t.monthDay, hour = t.hour, min = t.minute, sec = 0 })
+	end
+	local zone = byKey[ns.db.zone]
+	local s = Seconds(t.year, t.month, t.monthDay, t.hour, t.minute)
+	local off = Time.ZoneOffset(zone, s - Time.ZoneOffset(zone, s))
+	return s - off
+end
+
+-- A date and time in the chosen zone as the realm's: what the calendar stores.
+function Time.ToRealm(t)
+	local utc = Time.ToUTC(t)
+	return Fields(utc + Time.RealmOffset(utc))
+end
+
 -- The chosen zone's name, short, for the calendar's label: "Server", the zone's name, or "Local".
 function Time.ZoneName()
 	local mode = Time.Mode()

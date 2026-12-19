@@ -8,6 +8,9 @@ All notable changes to leCalendarTimeZone. The format follows
 
 ### Added
 
+- Step 3 (0.3.0-dev): creating and editing events in the chosen zone. The window's date, note
+  and time pickers are in your zone; each pick stores the server date and time it comes to, and
+  Blizzard's own button saves it (2026-12-19).
 - Arrows either side of the calendar's "Times" label: step through server time, your PC's
   zone and the other zone, redrawn at once (the owner's idea, 2026-12-18). The label and arrows
   sit at the calendar's top left, clear of the filter (2026-12-19).

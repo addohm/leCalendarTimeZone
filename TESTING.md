@@ -3,7 +3,29 @@
 What to check in game, and what's been confirmed. Results go under Confirmed or Problems, with
 the build and date.
 
+## To check (0.3.0-dev, 2026-12-19: step 3, creating and editing in your zone)
+
+The `.toc` changed (a new file, Create.lua): fully restart the game after installing.
+
+1. With Local on, right-click Saturday the 19th, Create Event: the window's date reads Saturday,
+   December 19, with "(Local time)" beside it, and the time pickers start at 12:00 AM.
+2. Pick 6:00 AM and create it: it shows at 06:00 in Saturday's box (it's stored as 16:00 Friday
+   server time; `/lecal server` shows it there).
+3. Open it to edit: the pickers show 06:00 and the date Saturday. Change the minutes and
+   Update: it moves by just that much.
+4. Open an event someone else made that you can edit (or Hyjal Raid if you can): its time shows
+   in Chengdu (10:00 Friday), and Update stays greyed out until you change something.
+5. With the window open, switch zones with the arrows: the date, time and note follow, and the
+   event saves at the same moment as before.
+6. With `/lecal server`, the window is Blizzard's own again: "(server time)", its pickers.
+7. Creating and updating save as before: nothing blocked (BugSack).
+8. With the 24-hour clock: one hour picker, 00 to 23, no AM/PM.
+
 ## To check (0.2.0-dev, 2026-12-18: step 2, events in your day)
+
+Confirmed 2026-12-19: 1, 2, 3, 4 (opening and lighting), 7, 10 (creating saved fine) and the
+label's place. Still open: 4's right-click menu, 5, 6 (a busy day), 8, 9.
+
 
 The `.toc` changed (a new file, Days.lua): fully restart the game after installing. BugSack
 catches any Lua error; send what it shows for leCalendarTimeZone.
@@ -82,6 +104,13 @@ Events still sit in their server day in this step: a time on another day says so
   20:00 in Local (06:00 server), and the 2 January tooltip "Ends 20:00". Item 9: the create
   window works in server time, and the saved event shows in the chosen zone (a test event at
   01:00 +1). Creating in your own zone is now step 3.
+- eea87bd, 2026-12-19 (step 2): Hyjal Raid in Friday the 18th's box at 10:00; Mount Hyjal (8 PM
+  Thursday server) in Friday the 25th's at 10:00, its window Friday, December 25, 10:00, its button
+  lit; aasdf on Sunday the 20th at 01:00; today's glow on Saturday the 19th (Chengdu); Hyjal Summit
+  and Onyxia's resets on Tuesday the 22nd; Stranglethorn Fishing and Darkmoon Faire on Mondays
+  (they start Sunday, server time); the day tooltip (Saturday the 19th: test event 20:00, "This is
+  your event", then Ongoing). An event created at 06:00 (server time, as the window said) saved
+  without being blocked and shows at 20:00 Saturday. The label and arrows sit at the top left.
 
 ## Problems
 

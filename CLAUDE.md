@@ -12,8 +12,8 @@ the zones in `Data/Zones.lua`), account-wide. The remote is `addohm/leCalendarTi
 
 The plan and the research behind it are in ROADMAP.md (*The plan*, agreed 2026-12-17). It's
 built in steps, and the owner tests each in game before the next: step 1 (converted times) is
-confirmed; step 2 (events in their day in the chosen zone) is built. Creating and editing events
-stays in server time until step 3. Discuss changes to the
+confirmed, step 2 (events in their day in the chosen zone) is confirmed, step 3 (creating and
+editing in the chosen zone) is built; step 4 (holidays' ongoing days) is next. Discuss changes to the
 plan with the owner first.
 
 ## Layout
@@ -41,6 +41,10 @@ plan with the owner first.
     realm place (`src`: offset, day, index) to open it, light it and give its menu. Also today,
     the box pictures, the day's tooltip, the more-events list (`leCalendarTimeZoneList`), and
     undoing all of it for server time.
+  - `Create.lua`: the create/edit window in the chosen zone. While the window is ours (opened
+    converted, until it closes), Blizzard's hour/minute/AM-PM dropdowns are hidden and ours shown;
+    each pick stores the realm date and time (`Time.ToRealm`, `C_Calendar.EventSetDate`/
+    `EventSetTime`). Blizzard's Create/Update button is untouched and saves it.
   - `UI/`: the options window in the house style, from leStats: `Theme.lua`, `Widgets.lua`,
     `Window.lua` (tabs, Defaults, the Options → AddOns entry), `Pages.lua` (General),
     `Minimap.lua` (button + addon compartment; right-click opens the calendar).
